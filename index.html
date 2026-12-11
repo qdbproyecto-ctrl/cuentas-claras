@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#2F3A6B">
+  <title>Cuentas Claras</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="iconos/icono-192.png">
+  <link rel="apple-touch-icon" href="iconos/icono-192.png">
+  <link rel="stylesheet" href="estilos.css?v=1.5.0">
+</head>
+<body>
+  <div id="barra-carga" class="barra-carga" hidden></div>
+  <header class="barra">
+    <h1>Cuentas Claras</h1>
+    <button type="button" id="estado-sync" class="estado-sync" title="Conexión y lo que falta por subir">
+      <span id="luz" class="luz"></span><span id="estado-texto">…</span>
+    </button>
+  </header>
+
+  <nav class="pestanas" role="tablist">
+    <button role="tab" data-vista="nuevo" class="activa">Registro</button>
+    <button role="tab" data-vista="pendientes">Por definir <span id="cuenta-pendientes" class="globo" hidden></span></button>
+    <button role="tab" data-vista="recientes">Movimientos</button>
+    <button role="tab" data-vista="resumen">Resumen</button>
+    <button role="tab" data-vista="ajustes">Ajustes</button>
+  </nav>
+
+  <main>
+    <!-- ============ REGISTRO (crear y editar) ============ -->
+    <section id="vista-nuevo" class="vista">
+      <form id="form-nuevo" novalidate>
+        <div class="barra-registro"><button type="button" id="limpiar" class="enlace-gris"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M6 6l1 14h10l1-14"/></svg>Limpiar todo</button></div>
+        <div id="modo-edicion" class="edicion" hidden>
+          <span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>Editando el movimiento <b id="edicion-id"></b></span>
+          <button type="button" id="cancelar-edicion" class="enlace">Cancelar</button>
+        </div>
+        <p id="aviso" class="aviso" hidden></p>
+        <div id="soportes-existentes" class="soportes-existentes" hidden></div>
+        <div class="adjunto" id="caja-adjunto">
+          <label class="boton-adjunto" for="archivo">
+            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5l-8.6 8.6a5.5 5.5 0 0 1-7.8-7.8l8.6-8.6a3.7 3.7 0 0 1 5.2 5.2l-8.6 8.6a1.8 1.8 0 0 1-2.6-2.6l7.9-7.9"/></svg>
+            <span id="texto-adjunto">Foto o PDF del recibo</span>
+          </label>
+          <input type="file" id="archivo" accept="image/*,application/pdf" multiple hidden>
+          <p class="pequeno">Hasta 2: por ejemplo, la factura y el comprobante.</p>
+          <p class="pequeno solo-pc">También puedes arrastrarlo aquí o pegarlo con Ctrl+V.</p>
+          <div id="lista-adjuntos" class="lista-adjuntos"></div>
+          <button type="button" id="leer-ia" class="secundario ancho" hidden><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7V5a1 1 0 0 1 1-1h2M17 4h2a1 1 0 0 1 1 1v2M20 17v2a1 1 0 0 1-1 1h-2M7 20H5a1 1 0 0 1-1-1v-2"/><path d="M8 9h8M8 12h8M8 15h5"/></svg>Leer con IA y llenar los campos</button>
+          <div id="leyendo" class="leyendo" hidden><span class="ruedita-p"></span><span id="leyendo-texto">Leyendo el recibo…</span></div>
+        </div>
+
+        <fieldset class="grupo">
+          <legend>¿Qué pasó con la plata?</legend>
+          <div class="segmentos cuatro" id="seg-movimiento">
+            <button type="button" data-valor="Por definir" class="activo pd">Por definir</button>
+            <button type="button" data-valor="Salida" class="salida">Salió</button>
+            <button type="button" data-valor="Entrada" class="entrada">Entró</button>
+            <button type="button" data-valor="Control" class="control">Saldo del banco</button>
+          </div>
+        </fieldset>
+
+        <div class="fila-2">
+          <label>Fecha
+            <input type="date" id="fecha" required>
+          </label>
+          <label>Tipo
+            <select id="tipo"></select>
+          </label>
+        </div>
+
+        <label for="detalle">Detalle</label>
+        <div class="con-boton">
+          <select id="detalle"></select>
+          <button type="button" id="mas-detalle" class="mas" title="Agregar un detalle nuevo a la lista" aria-label="Agregar un detalle nuevo"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+        </div>
+
+        <div class="fila-2">
+          <label>Valor
+            <input type="text" id="valor" inputmode="decimal" placeholder="0" required>
+            <small id="valor-leido" class="ayuda"></small>
+          </label>
+          <fieldset class="grupo">
+            <legend>Moneda</legend>
+            <div class="segmentos" id="seg-moneda">
+              <button type="button" data-valor="COP" class="activo">COP</button>
+              <button type="button" data-valor="USD">USD</button>
+            </div>
+          </fieldset>
+        </div>
+        <p id="valor-extra" class="ayuda-caja" hidden></p>
+
+        <div class="fila-2">
+          <label>Cuenta
+            <select id="cuenta"></select>
+          </label>
+          <label>Estado
+            <select id="estado"></select>
+          </label>
+        </div>
+
+        <label>Apartamento
+          <select id="apartamento"></select>
+        </label>
+
+        <label>Notas
+          <textarea id="notas" rows="6" placeholder="Opcional"></textarea>
+        </label>
+
+        <p id="error-nuevo" class="error" role="alert" hidden></p>
+        <button type="submit" class="principal" id="boton-guardar">Guardar</button>
+      </form>
+
+      <div id="resultado" class="tarjeta exito" hidden>
+        <h2 id="resultado-titulo">Guardado</h2>
+        <p id="resultado-texto"></p>
+        <p id="resultado-soporte" class="pequeno"></p>
+        <button type="button" class="principal" id="otro">Registrar otro</button>
+      </div>
+    </section>
+
+    <!-- ============ POR DEFINIR ============ -->
+    <section id="vista-pendientes" class="vista" hidden>
+      <p class="explica">Les falta un dato o están sin revisar. Toca uno para completarlo.</p>
+      <p id="cargando-pendientes" class="cargando" hidden><span class="ruedita-p"></span> Cargando…</p>
+      <p id="error-pendientes" class="error" role="alert" hidden></p>
+      <div id="lista-pendientes"></div>
+      <p id="sin-pendientes" class="explica centro" hidden>Todo está definido y revisado.</p>
+    </section>
+
+    <!-- ============ MOVIMIENTOS ============ -->
+    <section id="vista-recientes" class="vista" hidden>
+      <div class="filtros">
+        <input type="search" id="f-texto" placeholder="Buscar: EPM, Jorge, 401, 018…" autocomplete="off">
+        <div class="fila-2">
+          <select id="f-mes" aria-label="Mes"><option value="">Todos los meses</option></select>
+          <select id="f-tipo" aria-label="Tipo"><option value="">Todos los tipos</option></select>
+        </div>
+        <div class="fila-2">
+          <select id="f-cuenta" aria-label="Cuenta"><option value="">Todas las cuentas</option></select>
+          <select id="f-mov" aria-label="Movimiento">
+            <option value="">Salió y entró</option><option value="Salida">Solo lo que salió</option>
+            <option value="Entrada">Solo lo que entró</option><option value="Control">Saldos del banco</option>
+            <option value="Por definir">Por definir</option>
+          </select>
+        </div>
+        <div id="f-totales" class="totales"></div>
+      </div>
+            <p id="cargando-recientes" class="cargando" hidden><span class="ruedita-p"></span> Cargando movimientos…</p>
+      <p id="error-recientes" class="error" role="alert" hidden></p>
+      <div id="lista-recientes"></div>
+      <p id="sin-resultados" class="explica centro" hidden>No hay movimientos con esa búsqueda.</p>
+      <button type="button" id="mas-recientes" class="secundario ancho" hidden>Mostrar más</button>
+    </section>
+
+    <!-- ============ RESUMEN ============ -->
+    <section id="vista-resumen" class="vista" hidden>
+      <label>Mes
+        <select id="r-mes"></select>
+      </label>
+      <p id="cargando-resumen" class="cargando" hidden><span class="ruedita-p"></span> Cargando…</p>
+      <p id="error-resumen" class="error" role="alert" hidden></p>
+      <div id="contenido-resumen"></div>
+      <p class="pequeno centro">Datos de las hojas Movimientos, Saldos y Tasas.</p>
+    </section>
+
+    <!-- ============ AJUSTES ============ -->
+    <section id="vista-ajustes" class="vista" hidden>
+      <form id="form-ajustes" class="tarjeta">
+        <h2>PIN</h2>
+        <p class="explica">Se escribe una sola vez en este celular. Para cambiarlo: en la hoja, Cuentas Claras › Configuración › Cambiar el PIN de la app.</p>
+        <label>PIN
+          <input type="password" id="pin" inputmode="numeric" autocomplete="off" minlength="4" maxlength="8" required>
+        </label>
+        <p id="mensaje-ajustes" class="pequeno" role="status"></p>
+        <button type="submit" class="principal">Guardar y probar</button>
+      </form>
+      <div class="tarjeta">
+        <h2>Conexión y lo guardado en este celular</h2>
+        <p id="detalle-sync" class="explica"></p>
+        <button type="button" id="enviar-ya" class="secundario">Enviar ahora</button>
+      </div>
+      <div class="tarjeta">
+        <h2>Instalar</h2>
+        <p class="explica">En Chrome: menú ⋮ › <b>Agregar a la pantalla principal</b>. Así aparece en <b>Compartir</b> de WhatsApp.</p>
+        <button type="button" id="boton-instalar" class="secundario" hidden>Instalar ahora</button>
+      </div>
+      <p class="pequeno centro">Versión <span id="version"></span></p>
+    </section>
+  </main>
+
+  <aside id="visor" class="visor" hidden>
+    <div class="visor-barra">
+      <span id="visor-titulo"></span>
+      <a id="visor-abrir" target="_blank" rel="noopener" hidden>Abrir en Drive</a>
+      <button type="button" id="visor-cerrar" aria-label="Cerrar"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+    <div id="visor-contenido" class="visor-contenido"></div>
+  </aside>
+
+  <div id="ocupado" class="ocupado" hidden><div class="ruedita"></div><p id="ocupado-texto">Guardando…</p></div>
+
+  <script src="config.js?v=1.5.0"></script>
+  <script src="app.js?v=1.5.0"></script>
+</body>
+</html>
